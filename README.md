@@ -110,6 +110,7 @@ For available variables see the [Environment variables](#environment-variables) 
 `run`/`start` loads all registered projects from the global registry. `check` reads config from the closest project env file.
 `auth print-local-token` finds a local token from the closest project env or any registered project, then signs an adapter-level token.
 Project routing is handled entirely by the adapter server via `model = opencode_adapter/<project_key>/<real_model>`.
+
 ### Sanity check
 
 ```powershell
@@ -140,10 +141,12 @@ If you only need one doc, start with [docs/USAGE.zh-CN.md](docs/USAGE.zh-CN.md).
 | `OPENCODE_GO_BASE_URL` | `https://opencode.ai/zen/go/v1` | Upstream base URL. |
 | `CODEX_OPENCODE_STATE_DB` | `.codex-opencode/state.sqlite` | SQLite state database path (relative to project root). |
 | `CODEX_OPENCODE_STATE_TTL_SECONDS` | `21600` | State TTL, 6 hours. |
-| `CODEX_OPENCODE_TIMEOUT_SECONDS` | `300` | Upstream request timeout. |
+| `CODEX_OPENCODE_TIMEOUT_SECONDS` | `300` | Non-stream total upstream timeout; stream connect and per-read timeout. It does not limit total stream duration. |
 | `CODEX_OPENCODE_MAX_REQUEST_BYTES` | `8388608` | Max request body size, 8 MB. |
 | `CODEX_OPENCODE_MAX_CONCURRENCY` | `8` | Maximum concurrent upstream requests, read at startup. |
 | `RUST_LOG` | `codex_opencode_adapter=info` | Tracing filter. Use `codex_opencode_adapter=debug` for detailed diagnostics. |
+
+Streaming defaults are layered: the adapter sends downstream SSE keep-alive comments every 15 seconds, while `init` writes Codex provider `stream_idle_timeout_ms = 360000`. Existing `~/.codex/config.toml` files that still contain `120000` must be regenerated with `init` or updated manually. See [docs/STREAMING_TIMEOUTS.md](docs/STREAMING_TIMEOUTS.md) for the complete timeout model.
 
 The upstream API key and local client token must be different. The adapter never logs either token.
 
@@ -185,6 +188,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for status and next milestones.
 | [docs/REAL_VALIDATION_2026-06-25.zh-CN.md](docs/REAL_VALIDATION_2026-06-25.zh-CN.md) | Latest real upstream smoke and partial Codex validation record. |
 | [docs/VALIDATION.zh-CN.md](docs/VALIDATION.zh-CN.md) | Full manual validation checklist. |
 | [docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md) | Runtime diagnostics and log interpretation. |
+| [docs/STREAMING_TIMEOUTS.md](docs/STREAMING_TIMEOUTS.md) | Streaming timeout layers, SSE keep-alives, and long-stream troubleshooting. |
 | [scripts/install-user-provider.ps1](scripts/install-user-provider.ps1) | Legacy wrapper that now points to `codex-opencode-adapter init`. |
 | [scripts/check-local-adapter.ps1](scripts/check-local-adapter.ps1) | Legacy PowerShell helper for `/health` and `/v1/models`. |
 | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) | Compatibility scope and non-goals. |

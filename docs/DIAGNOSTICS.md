@@ -43,6 +43,21 @@ error.code = upstream_error
 
 The adapter currently preserves the upstream HTTP status. Real Codex validation must confirm whether non-2xx HTTP status breaks subagent control flow. If it does, only `/v1/responses` upstream failures should be changed to HTTP 200 with `response.status = failed`.
 
+## Streaming timeout layers
+
+The adapter has separate downstream and upstream timeout behavior:
+
+- downstream Responses SSE emits `: keep-alive` comments every 15 seconds while idle;
+- generated Codex provider configuration uses `stream_idle_timeout_ms = 360000`;
+- non-stream upstream calls use `CODEX_OPENCODE_TIMEOUT_SECONDS` as a total request deadline;
+- stream upstream calls use the same value as connect and per-read timeouts, without a total stream-duration deadline.
+
+A healthy stream may therefore run longer than 300 seconds when upstream chunks continue arriving. The stream should fail when no upstream body bytes arrive for the configured per-read timeout, even though downstream keep-alive comments may still have kept the Codex-facing connection active before that failure.
+
+Existing `~/.codex/config.toml` files may still contain the old `stream_idle_timeout_ms = 120000`. Rerun `init` or update the provider value manually before treating a 120-second Codex disconnect as an adapter regression.
+
+See [STREAMING_TIMEOUTS.md](STREAMING_TIMEOUTS.md) for the complete timeout model and troubleshooting checklist.
+
 ## Multimodal unsupported input
 
 Known text-only models are guarded before upstream dispatch. When media input is present, the expected Responses failure is:
@@ -79,5 +94,8 @@ If the upstream ends before a normal finish reason, record:
 - whether `response.incomplete` or `response.failed` was emitted
 - whether tool-call adoption had already started
 - whether text was buffered because tools were enabled
+- effective `stream_idle_timeout_ms`
+- effective `CODEX_OPENCODE_TIMEOUT_SECONDS`
+- whether downstream `: keep-alive` comments continued to arrive
 
 Add a regression test before patching any newly observed stream terminal shape.

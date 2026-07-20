@@ -1,4 +1,4 @@
-﻿# Documentation index
+# Documentation index
 
 Docs are grouped by purpose.
 
@@ -7,6 +7,7 @@ Docs are grouped by purpose.
 | [USAGE.zh-CN.md](USAGE.zh-CN.md) | Daily Chinese setup, usage, and troubleshooting guide. |
 | [VALIDATION.zh-CN.md](VALIDATION.zh-CN.md) | Real OpenCode Go and Codex validation checklist. |
 | [DIAGNOSTICS.md](DIAGNOSTICS.md) | Runtime diagnostics and log interpretation. |
+| [STREAMING_TIMEOUTS.md](STREAMING_TIMEOUTS.md) | Streaming timeout layers, SSE keep-alives, configuration defaults, and troubleshooting. |
 | [COMPATIBILITY.md](COMPATIBILITY.md) | Compatibility scope, references, implementation mapping, and non-goals. |
 | [ROADMAP.md](ROADMAP.md) | Current status, known gaps, and future validation plan. |
 
@@ -20,6 +21,7 @@ Normal use:
 
 1. Read `USAGE.zh-CN.md`.
 2. Use `DIAGNOSTICS.md` when something fails.
+3. Use `STREAMING_TIMEOUTS.md` for long-running stream or idle-disconnect questions.
 
 Real validation:
 
