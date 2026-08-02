@@ -1,10 +1,19 @@
 codex-opencode-adapter
 
-This project contains protocol-conversion logic independently implemented in Python.
-Parts of the conversion design are informed by cc-switch:
+This project is licensed under the MIT License. See LICENSE for the complete
+license text.
+
+Third-party acknowledgments
+---------------------------
+
+Parts of the protocol-conversion design are informed by cc-switch:
 https://github.com/farion1231/cc-switch
 
 cc-switch is licensed under the MIT License.
 Copyright (c) 2025 Jason Young
 
-No Rust source files from cc-switch are vendored directly in this repository.
+The complete cc-switch license text is included at:
+THIRD_PARTY_LICENSES/cc-switch-MIT.txt
+
+The implementation in this repository is independently written in Rust. No
+source files from cc-switch are vendored directly in this repository.
